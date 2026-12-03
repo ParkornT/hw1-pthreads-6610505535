@@ -1,7 +1,7 @@
 # HW1: Counting Primes with POSIX Threads
 
 **Course:** Parallel and Distributed Computing
-**Deadline:** `DEADLINE_HERE` (submit in Google Classroom)
+**Deadline:** `12 December 2026` (submit in Google Classroom)
 
 In this homework you write two multithreaded C programs with **POSIX threads
 (pthreads)** that count the prime numbers from 2 to N, and you **measure their
@@ -35,6 +35,14 @@ the correct answer and the baseline time.
 3. Keep the output line exactly as `print_result()` prints it. The tests read it.
 4. Each thread counts into its **own** variable. Combine the counts after `pthread_join`.
 5. Your program must work for **any** N ≥ 0 and T ≥ 1, including T > N.
+6. **Push limit: at most 10 pushes before the deadline.** Each push over 10 costs 1 point.
+   You don't need to push to test: `make test` in your Codespace runs the same tests
+   instantly. Commit as often as you like; only **pushes** are counted. Each Actions run
+   shows how many pushes you have used.
+7. **No AI tools for this homework.** Don't use Copilot, ChatGPT, Claude, Gemini or similar
+   tools to write your code or your report answers. AI features are switched off in the
+   Codespace. Course notes, man pages (`man pthread_create`) and asking the instructor or
+   TA are fine. See [Academic integrity](#academic-integrity).
 
 ---
 
@@ -50,15 +58,15 @@ the correct answer and the baseline time.
 ### Step 1. Create your own copy of this repository
 
 1. At the top of this page, click the green **Use this template** button, then **Create a new repository**.
-2. Set **Owner** to your account and name the repository `hw1-pthreads-<your student ID>`,
-   for example `hw1-pthreads-6510500000`.
+2. Set **Owner** to your account and name the repository **exactly** `hw1-pthreads-<your student ID>`,
+   for example `hw1-pthreads-6510500000`. The grader finds your work by this name.
 3. Select **Private**. ⚠️ Public repositories let other students copy your work.
 4. Click **Create repository**.
 
 ### Step 2. Give the instructor access
 
 In **your** new repository, go to **Settings → Collaborators → Add people**,
-and add **`INSTRUCTOR_GITHUB_ID`** with read access.
+and add **`cchantra`** with read access.
 Your work cannot be graded if the instructor cannot open your repository.
 
 ### Step 3. Open a Codespace (cloud VS Code with a 4-core Linux machine)
@@ -136,7 +144,14 @@ git push
 ```
 
 Check on github.com that **your repository** shows your code, `results/speedup.png`,
-and `report/REPORT.md`. Click the **Actions** tab: the latest run should have a ✅ green check mark.
+and `report/REPORT.md`.
+
+**See your score:** click the **Actions** tab, then open the latest run. Its summary
+shows your **correctness score out of 50** from the public tests, and how many of
+your 10 pushes you have used. A ✅ green check mark means all public tests passed.
+
+> The final grade also runs **hidden tests** (more values of N, T and CHUNK).
+> A correct program passes them too. A program tuned only to pass the public tests may not.
 
 > ⚠️ Work that stays only inside the Codespace is **not** submitted. You must push.
 
@@ -151,8 +166,10 @@ Turn in the assignment in Google Classroom with:
 git rev-parse HEAD
 ```
 
-**The commit you submit is the one that gets graded.** Pushes made after the
-deadline are visible in the commit history with their timestamps.
+**Grading is automatic:** after the deadline, the instructor's grader takes your
+**last push before the deadline** (GitHub records the push time on its server)
+and runs the full test suite, including hidden tests, on it. Editing the files
+in `tests/` does not change your score. Pushes after the deadline are recorded as late.
 
 ### Step 11. Stop your Codespace
 
@@ -181,15 +198,34 @@ Codespaces use your free hours while they are running. When you finish, go to
 
 | Item | Points |
 |---|---:|
-| Part A: `primes_block` correct for all tests, uses pthreads properly | 25 |
-| Part B: `primes_dynamic` correct, mutex used correctly, no data races | 25 |
+| Part A: `primes_block` correct for all tests, uses pthreads properly (auto-graded) | 25 |
+| Part B: `primes_dynamic` correct, mutex used correctly, no data races (auto-graded) | 25 |
 | Results table and speedup plot (from your own run) | 10 |
 | Q1–Q5 answers, explained using your measurements | 35 |
 | Code quality: comments, return values checked, memory freed | 5 |
 | **Total** | **100** |
+| Push limit: each push over 10 before the deadline | −1 |
 
-Copying code or reports from other students, or from AI tools without
-understanding it, gets 0. You may be asked to explain your code.
+---
+
+## Academic integrity
+
+The goal of HW1 is for **you** to learn threads, so the grade depends on showing
+that you understand your own code:
+
+- **Code-explanation check.** After the deadline, some students are picked for a
+  short (about 5-minute) meeting. Some are picked at random, and some because their
+  repo shows warning signs (see below). You will be asked to explain parts of your
+  code, or make a small change to it on the spot, without AI. If you cannot explain
+  your own code, **Parts A and B get 0**.
+- **Work in small steps.** Commit after each TODO (for example "TODO 2: split range").
+  A whole solution appearing in a single commit is a warning sign.
+- **Use your own measurements.** Commit `results/timings.csv`, `results/machine.txt`
+  and `results/speedup.png` from **your** run. Your report answers must use these numbers.
+- Copying from other students, or submitting AI-written code or answers, gets **0** for HW1.
+
+Stuck? Ask in class or office hours. A partly working program that you understand
+is worth much more than a perfect one you can't explain.
 
 ---
 
