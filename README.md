@@ -75,7 +75,14 @@ Your work cannot be graded if the instructor cannot open your repository.
 2. Under **Machine type**, choose **4-core**. Don't choose a bigger machine: it uses up your free hours faster.
 3. Click **Create codespace**. The first start takes 2–3 minutes while it installs gcc and Python.
 4. When it's ready, the terminal at the bottom shows your CPU information. Note **CPU(s)** and **Thread(s) per core**.
+5. Install **matplotlib** (needed by `make plot` in Step 7). In the terminal, run:
 
+   ```bash
+   pip install matplotlib
+   python3 -c "import matplotlib; print('matplotlib OK')"
+   ```
+
+   You only need to do this once per Codespace.
 > Working on your own Linux, WSL2 or macOS computer instead is fine:
 > you need `gcc` (or `clang`), `make`, and `python3` with `matplotlib`.
 > Clone your repository and follow the same steps.
@@ -146,9 +153,20 @@ git push
 Check on github.com that **your repository** shows your code, `results/speedup.png`,
 and `report/REPORT.md`.
 
-**See your score:** click the **Actions** tab, then open the latest run. Its summary
-shows your **correctness score out of 50** from the public tests, and how many of
-your 10 pushes you have used. A ✅ green check mark means all public tests passed.
+**See your score:** run the public tests yourself before you push:
+
+```bash
+make test
+```
+
+The last lines show your **correctness score out of 50** from the public tests,
+for example `CORRECTNESS SCORE: 50.0/50`. `All tests passed.` means every public test passed.
+
+`make test` checks your **code only**. Before your final push, check that:
+
+- [ ] `results/timings.csv`, `results/machine.txt` and `results/speedup.png` exist
+- [ ] the table from `make plot` is pasted into `report/REPORT.md`
+- [ ] every `> Your answer:` in `report/REPORT.md` has an answer
 
 > The final grade also runs **hidden tests** (more values of N, T and CHUNK).
 > A correct program passes them too. A program tuned only to pass the public tests may not.
