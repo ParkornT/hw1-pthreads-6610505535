@@ -96,3 +96,18 @@ How did you use this idea in your HW1 code?
 
 For example: timing each thread separately to show the load imbalance,
 a cyclic partition (thread i checks i, i+T, i+2T, ...), or running on your own laptop.
+
+---
+
+## 5. Declaration (required)
+
+Change `[ ]` to `[x]` to confirm:
+
+- [ ] I wrote the code and the answers in this report myself, without AI tools and without code from other students.
+
+**Help I received** (classmates you discussed ideas with, TA or instructor help, websites or books other than the course materials; write "None" if none):
+
+> 
+
+**Name:**
+**Date:**

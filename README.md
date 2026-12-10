@@ -42,7 +42,8 @@ the correct answer and the baseline time.
 7. **No AI tools for this homework.** Don't use Copilot, ChatGPT, Claude, Gemini or similar
    tools to write your code or your report answers. AI features are switched off in the
    Codespace. Course notes, man pages (`man pthread_create`) and asking the instructor or
-   TA are fine. See [Academic integrity](#academic-integrity).
+   TA are fine. You must sign a declaration at the end of `report/REPORT.md`.
+   See [Academic integrity and use of AI](#academic-integrity-and-use-of-ai).
 
 ---
 
@@ -138,6 +139,9 @@ Tips for fair timing:
 Open `report/REPORT.md`, paste your table, and answer **Q1 to Q5**.
 The plot appears automatically in the report once `results/speedup.png` exists.
 
+At the end of the report, fill in **Section 5: Declaration**: tick the box, list any
+help you got, and add your name and the date.
+
 ### Step 9. Commit and push (this is how your work gets to GitHub)
 
 Using the **Source Control** panel on the left (branch icon): type a message, click **Commit**, then **Sync Changes**.
@@ -167,6 +171,7 @@ for example `CORRECTNESS SCORE: 50.0/50`. `All tests passed.` means every public
 - [ ] `results/timings.csv`, `results/machine.txt` and `results/speedup.png` exist
 - [ ] the table from `make plot` is pasted into `report/REPORT.md`
 - [ ] every `> Your answer:` in `report/REPORT.md` has an answer
+- [ ] the declaration in Section 5 of `report/REPORT.md` is ticked and filled in
 
 > The final grade also runs **hidden tests** (more values of N, T and CHUNK).
 > A correct program passes them too. A program tuned only to pass the public tests may not.
@@ -226,21 +231,58 @@ Codespaces use your free hours while they are running. When you finish, go to
 
 ---
 
-## Academic integrity
+## Academic integrity and use of AI
 
-The goal of HW1 is for **you** to learn threads, so the grade depends on showing
-that you understand your own code:
+### Why AI tools are not allowed in HW1
 
+The goal of this homework is for **you** to learn how threads, mutexes and load
+balancing work. You will need these skills in the in-class quiz and the exam,
+where no AI tools are available. If an AI writes the code for you, you will not
+learn them.
+
+### Not allowed
+
+- Using ChatGPT, Claude, Gemini, GitHub Copilot or any similar AI tool to write,
+  complete, fix or debug your code in `primes_block.c` and `primes_dynamic.c`.
+- Using AI to write or rewrite your answers to the report questions Q1–Q5.
+- Pasting the assignment, the skeleton code or your error messages into an AI tool.
+- Copying code or answers from other students, or from websites.
+
+### Allowed
+
+- Lecture slides, the textbook, and the manual pages (`man pthread_create`, `man pthread_mutex_lock`).
+- The example programs in this repository (`examples/`).
+- Asking the instructor or TA, in class, in office hours, or on the course chat.
+- Discussing **ideas** with classmates (for example, how block partitioning works).
+  Don't share or copy code. List any such help in your declaration.
+
+### How your work is checked
+
+- **Hidden tests.** Your code is graded with extra tests you have not seen.
+- **Commit history.** Commit after each TODO (for example "TODO 2: split range").
+  A whole solution appearing in a single commit is a warning sign.
+- **Your own measurements.** Commit `results/timings.csv`, `results/machine.txt`
+  and `results/speedup.png` from **your** run. Your report answers must use these numbers.
+- **In-class quiz.** A short quiz on the HW1 code, without AI.
 - **Code-explanation check.** After the deadline, some students are picked for a
   short (about 5-minute) meeting. Some are picked at random, and some because their
-  repo shows warning signs (see below). You will be asked to explain parts of your
-  code, or make a small change to it on the spot, without AI. If you cannot explain
-  your own code, **Parts A and B get 0**.
-- **Work in small steps.** Commit after each TODO (for example "TODO 2: split range").
-  A whole solution appearing in a single commit is a warning sign.
-- **Use your own measurements.** Commit `results/timings.csv`, `results/machine.txt`
-  and `results/speedup.png` from **your** run. Your report answers must use these numbers.
-- Copying from other students, or submitting AI-written code or answers, gets **0** for HW1.
+  repo shows warning signs. You will be asked to explain parts of your code, or
+  make a small change to it on the spot, without AI.
+
+### Consequences
+
+- If you cannot explain your own code, **Parts A and B get 0**.
+- If you used AI tools or copied work, **HW1 gets 0**, and the case may be
+  handled under the faculty's academic integrity rules.
+
+### Declaration
+
+Section 5 of `report/REPORT.md` contains this statement, which you must tick and sign:
+
+> I wrote the code and the answers in this report myself, without AI tools
+> and without code from other students.
+
+A report without a signed declaration is treated as incomplete.
 
 Stuck? Ask in class or office hours. A partly working program that you understand
 is worth much more than a perfect one you can't explain.
