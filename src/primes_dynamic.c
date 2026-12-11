@@ -23,14 +23,15 @@
 #include "common.h"
 
 /* Shared work queue state. Only touch next_start while holding `lock`. */
-static long next_start;   /* first number not handed out yet */
-static long limit;        /* one past the last number (n + 1) */
-static long chunk;        /* numbers per chunk                */
+static long next_start; /* first number not handed out yet */
+static long limit;      /* one past the last number (n + 1) */
+static long chunk;      /* numbers per chunk                */
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
-typedef struct {
-    int  id;      /* thread index 0 .. T-1                  */
-    long count;   /* OUTPUT: primes found by this thread    */
+typedef struct
+{
+    int id;     /* thread index 0 .. T-1                  */
+    long count; /* OUTPUT: primes found by this thread    */
 } dyn_arg_t;
 
 /*
@@ -42,7 +43,7 @@ static int get_chunk(long *lo, long *hi)
     /* TODO 1: lock the mutex, take [next_start, min(next_start + chunk, limit)),
      *         advance next_start, unlock. Return 0 if next_start >= limit.
      *         Keep the locked part as short as possible.                     */
-    (void)lo;     /* remove these three lines when you implement TODO 1 */
+    (void)lo; /* remove these three lines when you implement TODO 1 */
     (void)hi;
     (void)&lock;
     return 0;
@@ -63,15 +64,16 @@ static void *worker(void *p)
 int main(int argc, char **argv)
 {
     long n = (argc > 1) ? parse_long(argv[1], "N", 0) : DEFAULT_N;
-    int  t = (argc > 2) ? (int)parse_long(argv[2], "T", 1) : 4;
-    chunk  = (argc > 3) ? parse_long(argv[3], "CHUNK", 1) : 1000;
+    int t = (argc > 2) ? (int)parse_long(argv[2], "T", 1) : 4;
+    chunk = (argc > 3) ? parse_long(argv[3], "CHUNK", 1) : 1000;
 
     next_start = 2;
-    limit      = n + 1;
+    limit = n + 1;
 
-    pthread_t *tid  = malloc(sizeof(pthread_t) * (size_t)t);
+    pthread_t *tid = malloc(sizeof(pthread_t) * (size_t)t);
     dyn_arg_t *args = malloc(sizeof(dyn_arg_t) * (size_t)t);
-    if (tid == NULL || args == NULL) {
+    if (tid == NULL || args == NULL)
+    {
         perror("malloc");
         return EXIT_FAILURE;
     }

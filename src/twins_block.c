@@ -24,12 +24,13 @@
 #include <pthread.h>
 #include "common.h"
 
-typedef struct {
-    int  id;       /* thread index 0 .. T-1                                  */
-    long lo;       /* first candidate p this thread checks                   */
-    long hi;       /* one past the last candidate (range [lo, hi))           */
-    long count;    /* OUTPUT: twin pairs (p, p+2) with p in [lo, hi)         */
-    long largest;  /* OUTPUT: largest such p found by this thread, 0 if none */
+typedef struct
+{
+    int id;       /* thread index 0 .. T-1                                  */
+    long lo;      /* first candidate p this thread checks                   */
+    long hi;      /* one past the last candidate (range [lo, hi))           */
+    long count;   /* OUTPUT: twin pairs (p, p+2) with p in [lo, hi)         */
+    long largest; /* OUTPUT: largest such p found by this thread, 0 if none */
 } block_arg_t;
 
 static void *worker(void *p)
@@ -40,8 +41,23 @@ static void *worker(void *p)
      *         prime (use is_prime()). Count the pairs and remember the
      *         largest p, in LOCAL variables. Store them in a->count and
      *         a->largest once, at the end.                                   */
-    a->count = 0;
-    a->largest = 0;
+
+    int count = 0;
+    int largest = 0;
+    for (int i = a->lo; i < a->hi; i++)
+    {
+
+        if (is_prime(i) && is_prime(i + 2))
+        {
+            count++;
+            if (i + 2 > largest)
+            {
+                largest = i + 2;
+            }
+        }
+    }
+    a->count = count;
+    a->largest = largest;
 
     return NULL;
 }
@@ -49,11 +65,12 @@ static void *worker(void *p)
 int main(int argc, char **argv)
 {
     long n = (argc > 1) ? parse_long(argv[1], "N", 0) : DEFAULT_N;
-    int  t = (argc > 2) ? (int)parse_long(argv[2], "T", 1) : 4;
+    int t = (argc > 2) ? (int)parse_long(argv[2], "T", 1) : 4;
 
-    pthread_t   *tid  = malloc(sizeof(pthread_t) * (size_t)t);
+    pthread_t *tid = malloc(sizeof(pthread_t) * (size_t)t);
     block_arg_t *args = malloc(sizeof(block_arg_t) * (size_t)t);
-    if (tid == NULL || args == NULL) {
+    if (tid == NULL || args == NULL)
+    {
         perror("malloc");
         return EXIT_FAILURE;
     }
@@ -65,22 +82,79 @@ int main(int argc, char **argv)
      *         Hint: let len = number of candidates (it is 0 when n < 4).
      *         Each thread gets len / t candidates; the first (len % t)
      *         threads get one extra.                                        */
+    long len;
+    if (n >= 4)
+    {
+        len = n - 3;
+    }
+    else
+    {
+        len = 0;
+    }
 
+    long base = len / t;
+    long remainder = len % t;
+
+    long start = 2;
+
+    for (int i = 0; i < t; i++)
+    {
+        long block_size = base + (i < remainder ? 1 : 0);
+
+        args[i].id = i;
+        args[i].lo = start;
+        args[i].hi = start + block_size;
+
+        start += block_size;
+    }
     /* TODO 3: start t threads with pthread_create(), thread i runs
      *         worker(&args[i]). Check the return value (non-zero = error).   */
+    for (int i = 0; i < t; i++)
+    {
+        int rc = pthread_create(&tid[i], NULL, worker, &args[i]);
+        if (rc != 0)
+        {
+            fprintf(stderr, "pthread_create failed (%d)\n", rc);
+            for (int j = 0; j < i; j++)
+                pthread_join(tid[j], NULL);
 
+            free(tid);
+            free(args);
+            return 1;
+        }
+    }
     /* TODO 4: wait for every thread with pthread_join(). Then add up the
      *         counts into total, and take the MAXIMUM of args[i].largest
      *         into largest.                                                  */
     long total = 0;
     long largest = 0;
 
+    for (int i = 0; i < t; i++)
+    {
+        int rc = pthread_join(tid[i], NULL);
+
+        if (rc != 0)
+        {
+            fprintf(stderr, "pthread_join failed: %d\n", rc);
+            free(tid);
+            free(args);
+            return 1;
+        }
+
+        total += args[i].count;
+
+        if (args[i].largest > largest)
+        {
+            largest = args[i].largest;
+        }
+    }
+
     double t1 = now_sec();
 
     print_result(total, largest, t1 - t0);
 
-    (void)worker; /* remove these two lines once you use n and worker */
-    (void)n;
+    //(void)worker; /* remove these two lines once you use n and worker */
+    //(void)n;
     free(tid);
     free(args);
     return 0;
