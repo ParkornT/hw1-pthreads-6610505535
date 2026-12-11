@@ -42,17 +42,17 @@ static void *worker(void *p)
      *         largest p, in LOCAL variables. Store them in a->count and
      *         a->largest once, at the end.                                   */
 
-    int count = 0;
-    int largest = 0;
-    for (int i = a->lo; i < a->hi; i++)
+    long count = 0;
+    long largest = 0;
+    for (int i = a->lo; i < a->hi; i++) // every p in [a->lo, a->hi)
     {
 
-        if (is_prime(i) && is_prime(i + 2))
+        if (is_prime(i) && is_prime(i + 2)) // test p and p+2 are both prime
         {
             count++;
-            if (i + 2 > largest)
+            if (i > largest)
             {
-                largest = i + 2;
+                largest = i; // store the largest number p
             }
         }
     }
@@ -111,16 +111,16 @@ int main(int argc, char **argv)
      *         worker(&args[i]). Check the return value (non-zero = error).   */
     for (int i = 0; i < t; i++)
     {
-        int rc = pthread_create(&tid[i], NULL, worker, &args[i]);
+        int rc = pthread_create(&tid[i], NULL, worker, &args[i]); // create worker thread
         if (rc != 0)
         {
-            fprintf(stderr, "pthread_create failed (%d)\n", rc);
+            fprintf(stderr, "pthread_create failed (%d)\n", rc); // non-zero = error
             for (int j = 0; j < i; j++)
                 pthread_join(tid[j], NULL);
 
             free(tid);
             free(args);
-            return 1;
+            return 1; // complete
         }
     }
     /* TODO 4: wait for every thread with pthread_join(). Then add up the
@@ -131,9 +131,9 @@ int main(int argc, char **argv)
 
     for (int i = 0; i < t; i++)
     {
-        int rc = pthread_join(tid[i], NULL);
+        int rc = pthread_join(tid[i], NULL); // join back to add total
 
-        if (rc != 0)
+        if (rc != 0) // // non-zero = error
         {
             fprintf(stderr, "pthread_join failed: %d\n", rc);
             free(tid);
@@ -141,11 +141,11 @@ int main(int argc, char **argv)
             return 1;
         }
 
-        total += args[i].count;
+        total += args[i].count; // add up counts
 
         if (args[i].largest > largest)
         {
-            largest = args[i].largest;
+            largest = args[i].largest; //  and take the MAXIMUM of args[i].largest into largest
         }
     }
 

@@ -23,15 +23,16 @@
 #include "common.h"
 
 /* Shared work queue state. Only touch next_start while holding `lock`. */
-static long next_start;   /* first candidate not handed out yet      */
-static long limit;        /* one past the last candidate (n - 1)     */
-static long chunk;        /* candidates per chunk                    */
+static long next_start; /* first candidate not handed out yet      */
+static long limit;      /* one past the last candidate (n - 1)     */
+static long chunk;      /* candidates per chunk                    */
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
-typedef struct {
-    int  id;       /* thread index 0 .. T-1                         */
-    long count;    /* OUTPUT: twin pairs found by this thread       */
-    long largest;  /* OUTPUT: largest p found by this thread, 0 if none */
+typedef struct
+{
+    int id;       /* thread index 0 .. T-1                         */
+    long count;   /* OUTPUT: twin pairs found by this thread       */
+    long largest; /* OUTPUT: largest p found by this thread, 0 if none */
 } dyn_arg_t;
 
 /*
@@ -40,14 +41,27 @@ typedef struct {
  */
 static int get_chunk(long *lo, long *hi)
 {
-    /* TODO 1: lock the mutex, take [next_start, min(next_start + chunk, limit)),
-     *         advance next_start, unlock. Return 0 if next_start >= limit.
-     *         Keep the locked part as short as possible, and make sure
-     *         EVERY path unlocks the mutex.                                  */
-    (void)lo;     /* remove these three lines when you implement TODO 1 */
-    (void)hi;
-    (void)&lock;
-    return 0;
+    pthread_mutex_lock(&lock);
+
+    if (next_start >= limit)
+    {
+        pthread_mutex_unlock(&lock);
+        return 0;
+    }
+
+    *lo = next_start;
+    *hi = next_start + chunk;
+
+    if (*hi > limit)
+    {
+        *hi = limit;
+    }
+
+    next_start = *hi;
+
+    pthread_mutex_unlock(&lock);
+
+    return 1;
 }
 
 static void *worker(void *p)
@@ -58,8 +72,28 @@ static void *worker(void *p)
      *         test p and p+2 with is_prime(). Keep the count and the largest
      *         p in LOCAL variables; stop when get_chunk() returns 0.
      *         Store them in a->count and a->largest at the end.              */
-    a->count = 0;
-    a->largest = 0;
+    long count = 0;
+    long largest = 0;
+    long lo, hi;
+
+    while (get_chunk(&lo, &hi))
+    {
+        for (long i = lo; i < hi; i++)
+        {
+            if (is_prime(i) && is_prime(i + 2))
+            {
+                count++;
+
+                if (i > largest)
+                {
+                    largest = i;
+                }
+            }
+        }
+    }
+
+    a->count = count;
+    a->largest = largest;
 
     return NULL;
 }
@@ -67,15 +101,16 @@ static void *worker(void *p)
 int main(int argc, char **argv)
 {
     long n = (argc > 1) ? parse_long(argv[1], "N", 0) : DEFAULT_N;
-    int  t = (argc > 2) ? (int)parse_long(argv[2], "T", 1) : 4;
-    chunk  = (argc > 3) ? parse_long(argv[3], "CHUNK", 1) : 1000;
+    int t = (argc > 2) ? (int)parse_long(argv[2], "T", 1) : 4;
+    chunk = (argc > 3) ? parse_long(argv[3], "CHUNK", 1) : 1000;
 
     next_start = 2;
-    limit      = n - 1;          /* candidates are p = 2 .. n-2 */
+    limit = n - 1; /* candidates are p = 2 .. n-2 */
 
-    pthread_t *tid  = malloc(sizeof(pthread_t) * (size_t)t);
+    pthread_t *tid = malloc(sizeof(pthread_t) * (size_t)t);
     dyn_arg_t *args = malloc(sizeof(dyn_arg_t) * (size_t)t);
-    if (tid == NULL || args == NULL) {
+    if (tid == NULL || args == NULL)
+    {
         perror("malloc");
         return EXIT_FAILURE;
     }
@@ -88,13 +123,51 @@ int main(int argc, char **argv)
     long total = 0;
     long largest = 0;
 
+    for (int i = 0; i < t; i++) // Create Thread
+    {
+        args[i].id = i;
+        args[i].count = 0;
+        args[i].largest = 0;
+
+        int rc = pthread_create(&tid[i], NULL, worker, &args[i]);
+
+        if (rc != 0)
+        {
+            fprintf(stderr, "pthread_create failed: %d\n", rc);
+
+            for (int j = 0; j < i; j++)
+                pthread_join(tid[j], NULL);
+
+            free(tid);
+            free(args);
+            return EXIT_FAILURE;
+        }
+    }
+
+    for (int i = 0; i < t; i++) // Join Thread
+    {
+        int rc = pthread_join(tid[i], NULL);
+
+        if (rc != 0) // !=0 is fail
+        {
+            fprintf(stderr, "pthread_join failed: %d\n", rc);
+            free(tid);
+            free(args);
+            return EXIT_FAILURE; // Exit
+        }
+
+        total += args[i].count; // Count up tasks
+
+        if (args[i].largest > largest)
+            largest = args[i].largest;
+    }
+
     double t1 = now_sec();
 
     print_result(total, largest, t1 - t0);
 
-    (void)worker; /* remove these two lines once you call worker in TODO 3 */
-    (void)get_chunk;
     free(tid);
     free(args);
+
     return 0;
 }

@@ -15,7 +15,7 @@
 
 #define ITERS 2000000L
 
-static volatile long shared_counter;          /* volatile so the race is visible at -O2 */
+static volatile long shared_counter; /* volatile so the race is visible at -O2 */
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
 static double now_sec(void)
@@ -29,14 +29,15 @@ static void *no_lock(void *p)
 {
     (void)p;
     for (long i = 0; i < ITERS; i++)
-        shared_counter++;                       /* read-modify-write: NOT atomic */
+        shared_counter++; /* read-modify-write: NOT atomic */
     return NULL;
 }
 
 static void *with_lock(void *p)
 {
     (void)p;
-    for (long i = 0; i < ITERS; i++) {
+    for (long i = 0; i < ITERS; i++)
+    {
         pthread_mutex_lock(&lock);
         shared_counter++;
         pthread_mutex_unlock(&lock);
@@ -49,7 +50,7 @@ static void *local_then_combine(void *p)
     long local = 0;
     for (long i = 0; i < ITERS; i++)
         local++;
-    pthread_mutex_lock(&lock);                  /* one lock per thread, not per item */
+    pthread_mutex_lock(&lock); /* one lock per thread, not per item */
     shared_counter += local;
     pthread_mutex_unlock(&lock);
     (void)p;
@@ -59,12 +60,18 @@ static void *local_then_combine(void *p)
 static void run(const char *name, void *(*fn)(void *), int t)
 {
     pthread_t *tid = malloc(sizeof(pthread_t) * (size_t)t);
-    if (tid == NULL) { perror("malloc"); exit(1); }
+    if (tid == NULL)
+    {
+        perror("malloc");
+        exit(1);
+    }
 
     shared_counter = 0;
     double t0 = now_sec();
-    for (int i = 0; i < t; i++) pthread_create(&tid[i], NULL, fn, NULL);
-    for (int i = 0; i < t; i++) pthread_join(tid[i], NULL);
+    for (int i = 0; i < t; i++)
+        pthread_create(&tid[i], NULL, fn, NULL);
+    for (int i = 0; i < t; i++)
+        pthread_join(tid[i], NULL);
     double t1 = now_sec();
 
     long expected = ITERS * t;
@@ -77,7 +84,8 @@ static void run(const char *name, void *(*fn)(void *), int t)
 int main(int argc, char **argv)
 {
     int t = (argc > 1) ? atoi(argv[1]) : 4;
-    if (t < 1) t = 1;
+    if (t < 1)
+        t = 1;
 
     printf("%d threads x %ld increments\n", t, ITERS);
     run("1. no lock", no_lock, t);
