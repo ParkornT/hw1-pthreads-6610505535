@@ -2,7 +2,7 @@
 """
 Read results/timings.csv and draw the speedup and efficiency plots.
 
-    speedup(T)    = median time of primes_seq / median time with T threads
+    speedup(T)    = median time of twins_seq / median time with T threads
     efficiency(T) = speedup(T) / T
 
 Usage:  make plot      (or: python3 scripts/plot_speedup.py [csv] [png])
@@ -75,7 +75,7 @@ ax2.set_ylim(0, 1.15)
 ax2.grid(alpha=0.3)
 ax2.legend()
 
-fig.suptitle("Counting primes, sequential time = %.2f s" % t_seq)
+fig.suptitle("Counting twin primes, sequential time = %.2f s" % t_seq)
 fig.tight_layout()
 fig.savefig(png_path, dpi=150)
 print("\nSaved %s" % png_path)

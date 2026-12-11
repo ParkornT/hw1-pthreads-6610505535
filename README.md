@@ -1,16 +1,26 @@
-# HW1: Counting Primes with POSIX Threads
+# HW1: Counting Twin Primes with POSIX Threads
 
 **Course:** Parallel and Distributed Computing
-**Deadline:** `12 December 2026` (submit in Google Classroom)
+**Deadline:** `11 December 2026, 16:00` (Bangkok time; submit in Google Classroom)
 
 In this homework you write two multithreaded C programs with **POSIX threads
-(pthreads)** that count the prime numbers from 2 to N, and you **measure their
-real speedup** on a multi-core machine.
+(pthreads)** that work with **twin primes**, and you **measure their real speedup**
+on a multi-core machine.
+
+A **twin prime pair** is two primes that differ by 2: (p, p+2), for example
+(3, 5), (5, 7), (11, 13) and (17, 19). For a given N, your programs must find:
+
+1. **how many** twin prime pairs have p+2 ≤ N, and
+2. the **largest** such pair, reported by its smaller number p (0 if there is none).
+
+For example, with N = 20 there are 4 pairs, and the largest is (17, 19), so the program prints
+`twins=4 largest=17`.
 
 You will learn:
 
 - how to create, pass arguments to, and join threads (`pthread_create`, `pthread_join`)
 - how to protect shared data with a mutex (`pthread_mutex_lock` / `unlock`)
+- how to combine per-thread results into one answer: a **sum** (the count) and a **maximum** (the largest pair)
 - why giving every thread the *same number* of items does not always give the *same amount of work*
   (load imbalance), and how dynamic scheduling fixes it
 - how to measure and report speedup and efficiency correctly
@@ -21,19 +31,21 @@ You will learn:
 
 | Part | File | Task |
 |---|---|---|
-| **A** | `src/primes_block.c` | Split `[2, N]` into **T contiguous blocks**, one per thread. Fill in the 4 `TODO`s. |
-| **B** | `src/primes_dynamic.c` | Hand out numbers in **chunks** from a shared queue protected by a **mutex**. Fill in the 3 `TODO`s. |
+| **A** | `src/twins_block.c` | Split the candidates p = 2 … N−2 into **T contiguous blocks**, one per thread. Fill in the 4 `TODO`s. |
+| **B** | `src/twins_dynamic.c` | Hand out candidates in **chunks** from a shared queue protected by a **mutex**. Fill in the 3 `TODO`s. |
 | **C** | `report/REPORT.md` | Run the benchmark, make the speedup plot, and answer the questions. |
 
-`src/primes_seq.c` is the sequential version. It is already finished: it gives
-the correct answer and the baseline time.
+`src/twins_seq.c` is the sequential version. It is already finished: it gives
+the correct answer and the baseline time. Read it first: your threads do the same
+check, `is_prime(p) && is_prime(p + 2)`, on their own part of the candidates.
 
 ### Rules
 
 1. Use **POSIX threads** only. OpenMP, C++ `std::thread` and atomics are **not** allowed.
-2. **Do not modify** `src/common.h`, `src/primes_seq.c`, `tests/`, or `scripts/`.
+2. **Do not modify** `src/common.h`, `src/twins_seq.c`, `tests/`, or `scripts/`.
 3. Keep the output line exactly as `print_result()` prints it. The tests read it.
-4. Each thread counts into its **own** variable. Combine the counts after `pthread_join`.
+4. Each thread keeps its **own** count and largest. Combine them after `pthread_join`:
+   add up the counts, and take the **maximum** of the largest values.
 5. Your program must work for **any** N ≥ 0 and T ≥ 1, including T > N.
 6. **Push limit: at most 10 pushes before the deadline.** Each push over 10 costs 1 point.
    You don't need to push to test: `make test` in your Codespace runs the same tests
@@ -96,28 +108,29 @@ In the Codespace terminal, run:
 make                      # build everything into bin/
 ./bin/hello_pthreads 4    # how to create threads, pass arguments, and join
 ./bin/race_demo 4         # what a data race looks like (you need this for Q5)
-./bin/primes_seq          # sequential answer: primes=664579 for N = 10,000,000
+./bin/twins_seq           # sequential answer for N = 10,000,000: twins=58980 largest=9999971
+./bin/twins_seq 20        # small check: twins=4 largest=17
 ```
 
 Read `examples/hello_pthreads.c`. It contains almost every pthread call you need.
 
 ### Step 5. Part A: block partition
 
-Open `src/primes_block.c`, complete **TODO 1 to TODO 4**, then build and test:
+Open `src/twins_block.c`, complete **TODO 1 to TODO 4**, then build and test:
 
 ```bash
 make
-./bin/primes_block 10000000 4     # must print primes=664579
+./bin/twins_block 10000000 4      # must print twins=58980 largest=9999971
 make test                         # Part B tests still fail at this point; that's expected
 ```
 
 ### Step 6. Part B: dynamic partition
 
-Open `src/primes_dynamic.c`, complete **TODO 1 to TODO 3**, then:
+Open `src/twins_dynamic.c`, complete **TODO 1 to TODO 3**, then:
 
 ```bash
 make
-./bin/primes_dynamic 10000000 4 1000
+./bin/twins_dynamic 10000000 4 1000
 make test                         # now everything must pass: "All tests passed."
 make race                         # optional: checks for data races (takes about a minute)
 ```
@@ -207,12 +220,12 @@ Codespaces use your free hours while they are running. When you finish, go to
 | Command | What it does |
 |---|---|
 | `make` | Build all programs into `bin/` |
-| `make test` | Check correctness against `primes_seq` |
+| `make test` | Check correctness against `twins_seq` |
 | `make bench` | Time all versions → `results/timings.csv` |
 | `make plot` | Speedup plot → `results/speedup.png`, plus a table |
 | `make race` | Look for data races with Valgrind Helgrind |
-| `./bin/primes_block N T` | Run Part A |
-| `./bin/primes_dynamic N T [CHUNK]` | Run Part B |
+| `./bin/twins_block N T` | Run Part A |
+| `./bin/twins_dynamic N T [CHUNK]` | Run Part B |
 | `nproc`, `lscpu` | How many CPUs and cores you have |
 
 ---
@@ -221,8 +234,8 @@ Codespaces use your free hours while they are running. When you finish, go to
 
 | Item | Points |
 |---|---:|
-| Part A: `primes_block` correct for all tests, uses pthreads properly (auto-graded) | 25 |
-| Part B: `primes_dynamic` correct, mutex used correctly, no data races (auto-graded) | 25 |
+| Part A: `twins_block` correct (count and largest) for all tests, uses pthreads properly (auto-graded) | 25 |
+| Part B: `twins_dynamic` correct (count and largest), mutex used correctly, no data races (auto-graded) | 25 |
 | Results table and speedup plot (from your own run) | 10 |
 | Q1–Q5 answers, explained using your measurements | 35 |
 | Code quality: comments, return values checked, memory freed | 5 |
@@ -243,7 +256,7 @@ learn them.
 ### Not allowed
 
 - Using ChatGPT, Claude, Gemini, GitHub Copilot or any similar AI tool to write,
-  complete, fix or debug your code in `primes_block.c` and `primes_dynamic.c`.
+  complete, fix or debug your code in `twins_block.c` and `twins_dynamic.c`.
 - Using AI to write or rewrite your answers to the report questions Q1–Q5.
 - Pasting the assignment, the skeleton code or your error messages into an AI tool.
 - Copying code or answers from other students, or from websites.
@@ -291,14 +304,20 @@ is worth much more than a perfect one you can't explain.
 
 ## Troubleshooting
 
-**`make test` says FAIL with `got=0`.** The TODOs are not finished yet, or `total` is never updated.
+**`make test` says FAIL with `got=0 0`.** The TODOs are not finished yet, or `total` and `largest` are never updated.
+
+**The count is right but `largest` is wrong.** Take the **maximum** over all threads.
+Don't just use the last thread's value: with many threads, the last block may contain no twin pair.
+
+**The answer is slightly too high.** Check the top of the range: the last candidate is p = N−2,
+so that p+2 ≤ N. Also check that neighbouring blocks don't overlap (use `p < hi`, not `p <= hi`).
 
 **The program never ends.** In Part B, check that `get_chunk()` advances
 `next_start` and returns 0 when `next_start >= limit`. Also check that you
 **unlock** the mutex on every path.
 
 **The answer is different on every run.** You have a data race. Make sure each
-thread writes only to its own `args[i].count`, and that `next_start` is only
+thread writes only to its own `args[i].count` and `args[i].largest`, and that `next_start` is only
 read and changed while holding the mutex.
 
 **The speedup is about 2 on a "4-core" Codespace.** Look at `Thread(s) per core`.

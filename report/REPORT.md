@@ -1,4 +1,4 @@
-# HW1 Report: Counting Primes with POSIX Threads
+# HW1 Report: Counting Twin Primes with POSIX Threads
 
 - **Name:**
 - **Student ID:**
@@ -44,13 +44,15 @@ Answer in your own words. 3–6 sentences each is enough. Use your numbers.
 
 ### Q1. Block partition
 Your block version does **not** reach the ideal speedup, even though every
-thread checks the same *amount* of numbers. Why? Which thread finishes last,
+thread checks the same *number of candidates* p. Why? Which thread finishes last,
 and why? (Hint: look at how long `is_prime()` takes for a small `n` compared with a large `n`.)
 
 > Your answer:
 
 ### Q2. Dynamic partition
 Why does the dynamic version get closer to the ideal speedup?
+A thread in the dynamic version gets chunks from all over the range, not one block.
+How does your code make sure the final `largest` is still correct?
 
 > Your answer:
 
@@ -58,7 +60,7 @@ Why does the dynamic version get closer to the ideal speedup?
 Run the dynamic version with your largest thread count `T` and three chunk sizes:
 
 ```bash
-for c in 1 1000 1000000; do ./bin/primes_dynamic 10000000 T $c; done
+for c in 1 1000 1000000; do ./bin/twins_dynamic 10000000 T $c; done
 ```
 
 | CHUNK | Time (s) |
@@ -86,7 +88,7 @@ Run `./bin/race_demo 4` and paste the output:
 ```
 
 Why is version 1 wrong? Why is version 3 much faster than version 2?
-How did you use this idea in your HW1 code?
+How did you use this idea in your HW1 code, for **both** the count and the largest pair?
 
 > Your answer:
 

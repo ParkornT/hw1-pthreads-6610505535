@@ -50,10 +50,14 @@ static inline long parse_long(const char *s, const char *name, long min_value)
     return v;
 }
 
-/* Print the result in the exact format the scripts expect. */
-static inline void print_result(long count, double seconds)
+/*
+ * Print the result in the exact format the scripts expect.
+ *   count   : number of twin prime pairs (p, p+2) with p+2 <= N
+ *   largest : p of the largest such pair, or 0 if there is none
+ */
+static inline void print_result(long count, long largest, double seconds)
 {
-    printf("primes=%ld time=%.6f\n", count, seconds);
+    printf("twins=%ld largest=%ld time=%.6f\n", count, largest, seconds);
 }
 
 #endif /* COMMON_H */

@@ -1,4 +1,4 @@
-# HW1 - POSIX threads prime counting
+# HW1 - POSIX threads twin-prime counting
 #
 #   make            build everything into bin/
 #   make test       check your answers against the sequential version
@@ -12,7 +12,7 @@ CFLAGS  ?= -O2 -Wall -Wextra -std=gnu11 -pthread
 LDFLAGS ?= -pthread
 BIN     := bin
 
-PROGS    := $(BIN)/primes_seq $(BIN)/primes_block $(BIN)/primes_dynamic
+PROGS    := $(BIN)/twins_seq $(BIN)/twins_block $(BIN)/twins_dynamic
 EXAMPLES := $(BIN)/hello_pthreads $(BIN)/race_demo
 
 .PHONY: all test bench plot race clean
@@ -38,8 +38,8 @@ plot:
 	python3 scripts/plot_speedup.py
 
 race: all
-	valgrind --tool=helgrind --error-exitcode=1 ./$(BIN)/primes_block 20000 4
-	valgrind --tool=helgrind --error-exitcode=1 ./$(BIN)/primes_dynamic 20000 4 100
+	valgrind --tool=helgrind --error-exitcode=1 ./$(BIN)/twins_block 20000 4
+	valgrind --tool=helgrind --error-exitcode=1 ./$(BIN)/twins_dynamic 20000 4 100
 
 clean:
 	rm -rf $(BIN)
